@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php article.php
 
 $params = http_build_query([
-    'query' => 'https://www.democracynow.org/2026/12/4/nvidia_huang',
+    'query' => 'https://www.democracynow.org/2026/12/23/jamie_raskin',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/democracynow/article?' . $params);

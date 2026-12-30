@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node article.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.democracynow.org/2026/12/4/nvidia_huang",
+  "query": "https://www.democracynow.org/2026/12/23/jamie_raskin",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/democracynow/article?${params}`, {

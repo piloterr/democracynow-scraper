@@ -14,7 +14,7 @@ public class SearchExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://www.democracynow.org");
+        String query = "query=" + enc("https://www.democracynow.org/topics/climate_change");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/democracynow/search?" + query))

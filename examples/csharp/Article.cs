@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://www.democracynow.org/2026/12/4/nvidia_huang");
+    "query=" + Uri.EscapeDataString("https://www.democracynow.org/2026/12/23/jamie_raskin");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/democracynow/article?" + query);
 var body = await response.Content.ReadAsStringAsync();

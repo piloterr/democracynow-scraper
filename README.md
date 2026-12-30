@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Democracy Now Scraper API by Piloterr – scrape Democracy Now data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=democracynow-scraper"><img src="images/banner.png" alt="Democracy Now Scraper API by Piloterr – scrape Democracy Now data as JSON" width="100%"></a>
 </p>
 
 # Democracy Now Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=democracynow-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Democracy Now Scraper API** lets you extract public data from Democracy Now as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Democracy Now Article API** — Read one Democracy Now story: headline, byline, timestamps, and paragraphs.
-- **Democracy Now Search API** — List Democracy Now stories from the front page or a keyword.
+- **Democracy Now Article API** — Get the title, dates, image and text of a Democracy Now!
+- **Democracy Now Search API** — List Democracy Now!
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Democracy Now Article API](#democracy-now-article-api) | `/v2/democracynow/article` | 100 | Read one Democracy Now story |
-| [Democracy Now Search API](#democracy-now-search-api) | `/v2/democracynow/search` | 100 | List Democracy Now stories from the front page or a keyword. |
+| [Democracy Now Article API](#democracy-now-article-api) | `/v2/democracynow/article` | 100 | Get the title, dates, image and text of a Democracy Now! news story or headline from its URL, to archive or analyze coverage. |
+| [Democracy Now Search API](#democracy-now-search-api) | `/v2/democracynow/search` | 100 | List Democracy Now! news stories with title and link, from the front page, a topic or section page, or a headline keyword. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=democracynow-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Democracy Now Article API
 
-Read one Democracy Now story: headline, byline, timestamps, and paragraphs.
+Get the title, dates, image and text of a Democracy Now! news story or headline from its URL, to archive or analyze coverage.
 
 `GET | POST https://api.piloterr.com/v2/democracynow/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one Democracy Now story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Democracy Now article URL. |
+| `query` | string | ✅ | Full URL of a story or headline on democracynow.org, such as a url value returned by Democracy Now Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/democracynow/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.democracynow.org/2026/12/4/nvidia_huang",
+        "query": "https://www.democracynow.org/2026/12/23/jamie_raskin",
     },
     timeout=120,
 )
@@ -87,11 +87,13 @@ type DemocracyNowArticle = {
   authors?: string[];
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   published_at?: string;
+  description?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.democracynow.org/2026/12/4/nvidia_huang",
+  "query": "https://www.democracynow.org/2026/12/23/jamie_raskin",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/democracynow/article?${params}`, {
@@ -112,7 +114,7 @@ POST https://api.piloterr.com/v2/democracynow/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.democracynow.org/2026/12/4/nvidia_huang"}
+{"query": "https://www.democracynow.org/2026/12/23/jamie_raskin"}
 ```
 </details>
 
@@ -122,17 +124,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.democracynow.org/2026/12/4/nvidia_huang",
-  "title": "Nvidia CEO Huang Faces Bipartisan Grilling over China, Chip Policy, Corporate Power & Corruption",
+  "url": "https://www.democracynow.org/2026/12/23/jamie_raskin",
+  "title": "“Nightmare of Corruption”: Rep. Raskin on Trump’s Red Cross Deal, Crypto, Nvidia & New Congress",
   "authors": [
     "example"
   ],
-  "image_url": "https://www.democracynow.org/images/story/39/84539/splash/SEG1-guest-split1.jpg",
+  "image_url": "https://www.democracynow.org/images/story/88/84788/splash/SEG2-guest-split4.jpg",
   "paragraphs": [
-    "Your gift to Democracy Now! today enables us to continue to bring you news from the frontlines of today’s most pressing issues – war and …",
+    "This month marks the 235th anniversary of the ratification of the First Amendment , and yet freedom of the press remains under constant t…",
     "We rely on contributions from you, our viewers and listeners to do our work. If you visit us daily or weekly or even just once a month, n…"
   ],
-  "published_at": "2026-12-04T08:00:00.000-05:00"
+  "updated_at": "2026-12-23T16:09:41.000-05:00",
+  "published_at": "2026-12-23T08:00:00.000-05:00"
 }
 ```
 
@@ -140,16 +143,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | URL of the page that was read. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names credited by the page, when it gives any. |
+| `image_url` | string | URL of the main image of the story. |
+| `paragraphs` | string[] | Page text in reading order, one string per paragraph. It can start with the site's donation appeal. |
+| `updated_at` | string | Date and time of the last update, when given. |
+| `published_at` | string | Publication date and time, ISO 8601 with time zone, when given. |
+| `description` | string | Summary taken from the page metadata, when the other details are not available. It can be cut off by the site. |
 
 ## Democracy Now Search API
 
-List Democracy Now stories from the front page or a keyword.
+List Democracy Now! news stories with title and link, from the front page, a topic or section page, or a headline keyword.
 
 `GET | POST https://api.piloterr.com/v2/democracynow/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +162,8 @@ List Democracy Now stories from the front page or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a Democracy Now URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, the URL of a democracynow.org page, or words that must all appear in a front page headline. |
+| `page` | number | — | Page of the list, starting at 1, with 20 items per page. |
 
 ### Python example
 
@@ -171,7 +176,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/democracynow/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.democracynow.org",
+        "query": "https://www.democracynow.org/topics/climate_change",
     },
     timeout=120,
 )
@@ -188,7 +193,6 @@ type DemocracyNowSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -200,7 +204,7 @@ type DemocracyNowSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.democracynow.org",
+  "query": "https://www.democracynow.org/topics/climate_change",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/democracynow/search?${params}`, {
@@ -221,7 +225,7 @@ POST https://api.piloterr.com/v2/democracynow/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.democracynow.org"}
+{"query": "https://www.democracynow.org/topics/climate_change"}
 ```
 </details>
 
@@ -233,17 +237,20 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.democracynow.org/2026/12/4/nvidia_huang",
-      "title": "Nvidia CEO Huang Faces Bipartisan Grilling over China, Chip Policy, Corporate Power & Corruption",
-      "image_url": "https://www.democracynow.org/images/story/39/84539/splash/SEG1-guest-split1.jpg"
+      "url": "https://www.democracynow.org/2026/11/20/headlines/senate_passes_permitting_reform_bill_with_support_of_14_democrats_including_leader_chuc…",
+      "title": "Senate Passes Permitting Reform Bill with Support of 14 Democrats, Including Leader Chuck Schumer"
+    },
+    {
+      "url": "https://www.democracynow.org/2026/11/20/headlines/climate_activists_condemn_slimmed_down_cop31_draft_text_that_makes_no_reference_to_foss…",
+      "title": "Climate Activists Condemn “Slimmed-Down” COP31 Draft Text That Makes No Reference to Fossil Fuels"
     }
   ],
   "pagination": {
     "next": null,
-    "page": 1,
-    "per_page": 20,
+    "page": 2,
+    "per_page": 5,
     "total_pages": 2,
-    "total_results": 40
+    "total_results": 25
   }
 }
 ```
@@ -252,11 +259,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Items found on the page: title, url and, when the page shows one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (items returned), total_results and total_pages of the list, and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -290,7 +296,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Democracy Now plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Democracy Now plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=democracynow-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -306,11 +312,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/democracynow/article` **100**, `/v2/democracynow/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/democracynow/article` **100**, `/v2/democracynow/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=democracynow-scraper) for plans.
 
 ### What data does the Democracy Now API return?
 
-Each endpoint returns structured JSON: **Democracy Now Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `published_at`; **Democracy Now Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **Democracy Now Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `updated_at`; **Democracy Now Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate Democracy Now results?
 
@@ -349,20 +355,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=democracynow-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=democracynow-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=democracynow-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=democracynow-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Democracy Now is a trademark of its respective owner. This repository is not affiliated with or endorsed by Democracy Now. Examples are released under the MIT license.</sub>

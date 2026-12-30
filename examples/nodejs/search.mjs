@@ -2,7 +2,7 @@
 // Usage: PILOTERR_API_KEY=your-key node search.mjs
 
 const params = new URLSearchParams({
-  "query": "https://www.democracynow.org",
+  "query": "https://www.democracynow.org/topics/climate_change",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/democracynow/search?${params}`, {
